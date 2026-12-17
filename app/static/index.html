@@ -3,138 +3,410 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050b18">
-  <meta name="description" content="A multilingual voice and chat assistant. Talk, think, respond.">
-  <title>CKMHTO.AI — Voice Assistant</title>
+  <meta name="theme-color" content="#070c16">
+  <meta name="description" content="A multilingual voice and chat assistant for Hindi, English, and Hinglish conversations.">
+  <title>CKMHTO.AI — Voice, in conversation</title>
   <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/vendor/markdown-it.umd.min.js" defer></script>
+  <script src="/static/vendor/purify.min.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="CKMHTO.AI home">CKMHTO<span>.AI</span></a>
-    <p class="tagline">Talk <span aria-hidden="true">→</span> Think <span aria-hidden="true">→</span> Respond</p>
-    <div class="header-controls">
-      <span class="account-email" id="accountEmail" hidden></span>
-      <button class="text-button" id="logoutButton" type="button" hidden>Sign out</button>
-      <div class="service-state" id="serviceState" role="status" aria-live="polite">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="site-header-inner">
+      <a class="brand" href="/" aria-label="CKMHTO.AI home">CKMHTO<span>.AI</span></a>
+      <nav class="public-nav" id="publicNav" aria-label="Main navigation">
+        <a href="#howItWorks">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#useCases">Use cases</a>
+        <a href="#developerApi">Developers</a>
+      </nav>
+      <div class="site-actions" id="publicActions">
+        <button class="button button-quiet" type="button" data-auth-mode="login">Sign in</button>
+        <button class="button button-primary" type="button" data-auth-mode="register">Create account</button>
+      </div>
+      <button class="nav-toggle" id="mobileNavToggle" type="button" aria-expanded="false" aria-controls="publicNav" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="service-state" id="serviceState" data-state="checking" role="status" aria-live="polite">
         <span class="state-dot" aria-hidden="true"></span>
-        <span id="serviceStateText">Checking assistant…</span>
+        <span id="serviceStateText">Connecting…</span>
       </div>
     </div>
   </header>
 
-  <main class="auth-view" id="authView">
-    <section class="auth-card" aria-labelledby="authHeading">
-      <p class="auth-eyebrow">YOUR PRIVATE ASSISTANT</p>
-      <h1 id="authHeading">Welcome to CKMHTO.AI</h1>
-      <p class="auth-description">Sign in to continue to your conversations.</p>
-      <div class="auth-tabs" role="group" aria-label="Account action">
-        <button id="loginModeButton" type="button" aria-pressed="true">Sign in</button>
-        <button id="registerModeButton" type="button" aria-pressed="false">Create account</button>
-      </div>
-      <div class="auth-notice" id="authNotice" role="alert" hidden></div>
-      <form class="auth-form" id="loginForm">
-        <label for="loginEmail">Email</label>
-        <input id="loginEmail" name="email" type="email" autocomplete="username" maxlength="320" required>
-        <label for="loginPassword">Password</label>
-        <input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
-        <button class="auth-submit" type="submit">Sign in</button>
-      </form>
-      <form class="auth-form" id="registerForm" hidden>
-        <label for="registerEmail">Email</label>
-        <input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="320" required>
-        <label for="registerPassword">Password</label>
-        <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
-        <p class="auth-help">Use at least 12 characters. Passwords are securely hashed before storage.</p>
-        <button class="auth-submit" type="submit">Create account</button>
-      </form>
-    </section>
-  </main>
+  <main id="mainContent">
+    <section class="public-landing" id="publicLanding" hidden>
+      <div class="landing-notice" id="landingNotice" role="status" aria-live="polite" hidden></div>
 
-  <main class="workspace" id="workspace" hidden>
-    <aside class="history-panel" aria-label="Conversation history">
-      <div class="history-heading">
-        <h1>Conversations</h1>
-        <button class="icon-button" id="newConversation" type="button" aria-label="Start a new conversation" title="New conversation">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-      </div>
-      <div class="history-list" id="historyList" aria-live="polite">
-        <p class="history-empty">Your saved conversations will appear here.</p>
-      </div>
-      <div class="history-footer">
-        <p class="history-note">Only your account's conversations are shown here.</p>
-        <button class="text-button danger-text" id="clearHistory" type="button">Clear all history</button>
-      </div>
-    </aside>
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <h1 id="heroTitle">Speak naturally.<br><span>Stay in the conversation.</span></h1>
+          <p>Voice and chat, together in Hindi, English, or Hinglish. Follow every spoken turn as text, then hear CKMHTO.AI reply.</p>
+          <div class="hero-actions">
+            <button class="button button-primary button-large" type="button" data-auth-mode="register">
+              Try the voice assistant
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+            <button class="button button-quiet" type="button" data-auth-mode="login">I already have an account</button>
+          </div>
+          <p class="hero-note">Create an account to begin. Your conversations stay private to your account.</p>
+        </div>
 
-    <section class="conversation" aria-labelledby="conversationTitle">
-      <header class="conversation-header">
+        <div class="signal-route" aria-label="A voice conversation moves from speech, to transcript, to spoken reply">
+          <div class="signal-route-heading">
+            <span class="signal-indicator" aria-hidden="true"></span>
+            <span>One conversation, three moments</span>
+          </div>
+          <ol class="signal-track">
+            <li class="signal-step">
+              <span class="signal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg>
+              </span>
+              <span class="signal-label">Speak</span>
+              <span class="signal-detail">Your voice</span>
+            </li>
+            <li class="signal-step">
+              <span class="signal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>
+              </span>
+              <span class="signal-label">See</span>
+              <span class="signal-detail">Readable transcript</span>
+            </li>
+            <li class="signal-step">
+              <span class="signal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4zM17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>
+              </span>
+              <span class="signal-label">Continue</span>
+              <span class="signal-detail">Reply by voice or text</span>
+            </li>
+          </ol>
+          <p class="signal-footnote">Speech recognition and spoken playback use your browser.</p>
+        </div>
+      </section>
+
+      <section class="content-section feature-section" id="features" aria-labelledby="featuresTitle">
+        <div class="section-intro">
+          <h2 id="featuresTitle">A conversation you can follow.</h2>
+          <p>Move between speaking and typing without losing the thread.</p>
+        </div>
+        <div class="feature-list">
+          <article class="feature-row">
+            <span class="feature-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v18M5 8v8m14-8v8M2 10v4m20-4v4"/></svg>
+            </span>
+            <div><h3>Voice, with text alongside</h3><p>Use browser speech recognition and read the transcript as your conversation unfolds.</p></div>
+          </article>
+          <article class="feature-row">
+            <span class="feature-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>
+            </span>
+            <div><h3>Hindi, English, and Hinglish</h3><p>Choose the speech language that suits the conversation. Hinglish recognition is best effort in the browser.</p></div>
+          </article>
+          <article class="feature-row">
+            <span class="feature-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>
+            </span>
+            <div><h3>Your history, behind your sign-in</h3><p>Return to conversations saved to your account, or clear your history when you choose.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="content-section process-section" id="howItWorks" aria-labelledby="howTitle">
+        <div class="section-intro">
+          <h2 id="howTitle">From first word to next turn.</h2>
+          <p>The browser handles speech. The backend handles the conversation.</p>
+        </div>
+        <ol class="process-list">
+          <li><span class="process-label">In your browser</span><h3>Speak or type</h3><p>Use the microphone or the text composer. Speech input is recognized by the browser.</p></li>
+          <li><span class="process-label">Through the assistant</span><h3>Get a response</h3><p>Your text and conversation context go to the authenticated CKMHTO.AI backend for an AI reply.</p></li>
+          <li><span class="process-label">Back to you</span><h3>Read, listen, continue</h3><p>Read the reply, hear it with browser speech synthesis, and keep talking until you stop.</p></li>
+        </ol>
+      </section>
+
+      <section class="content-section use-case-section" id="useCases" aria-labelledby="useCasesTitle">
+        <div class="section-intro">
+          <h2 id="useCasesTitle">Useful in the moments between things.</h2>
+          <p>Start with a question. Keep the interaction natural.</p>
+        </div>
+        <div class="use-case-lines">
+          <p><strong>Practice a language</strong><span>Switch between speech and text as you learn.</span></p>
+          <p><strong>Work through an idea</strong><span>Talk it out, then keep the answer in your transcript.</span></p>
+          <p><strong>Get a quick first draft</strong><span>Ask for a plan, an outline, or a clearer way to say something.</span></p>
+        </div>
+      </section>
+
+      <section class="developer-section" id="developerApi" aria-labelledby="developerTitle">
         <div>
-          <h2 id="conversationTitle">Your conversation</h2>
-          <p class="conversation-subtitle" id="conversationSubtitle">Speak or type in Hindi, English, or Hinglish.</p>
+          <h2 id="developerTitle">Building with CKMHTO.AI?</h2>
+          <p>A developer API is planned for a future release.</p>
         </div>
-        <a class="docs-link" href="/docs" target="_blank" rel="noopener noreferrer">API docs</a>
-      </header>
+        <span class="developer-status" aria-label="Developer API is not yet available">Not available yet</span>
+      </section>
 
-      <div class="notice" id="notice" role="alert" hidden></div>
-      <div class="service-notice" id="serviceNotice" role="status" hidden></div>
+      <section class="final-cta" aria-labelledby="ctaTitle">
+        <h2 id="ctaTitle">Make space for a better conversation.</h2>
+        <p>Sign in or create an account to start speaking with CKMHTO.AI.</p>
+        <button class="button button-primary button-large" type="button" data-auth-mode="register">Create your account</button>
+      </section>
 
-      <div class="message-list" id="messageList" role="log" aria-live="polite" aria-relevant="additions text">
-        <div class="welcome" id="welcome">
-          <p class="welcome-mark" aria-hidden="true">CK</p>
-          <h3>What would you like to talk about?</h3>
-          <p>Ask naturally, switch languages, or type a message. Your voice settings stay in your browser.</p>
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <a class="brand" href="/" aria-label="CKMHTO.AI home">CKMHTO<span>.AI</span></a>
+          <p>Voice and chat, in your own words.</p>
+          <nav class="footer-links" aria-label="Footer">
+            <a href="#features">Features</a>
+            <a href="#howItWorks">How it works</a>
+            <a href="#developerApi">Developer API</a>
+          </nav>
         </div>
-      </div>
+      </footer>
+    </section>
 
-      <div class="composer-area">
-        <div class="voice-stage" id="voiceStage" data-state="ready">
-          <div class="visualizer" id="visualizer" aria-hidden="true"></div>
-          <p class="voice-status" id="voiceStatus">Ready when you are</p>
-        </div>
-
-        <div class="settings-row">
-          <label class="select-field">
-            <span>Language</span>
-            <select id="languageSelect" aria-label="Speech language">
-              <option value="hinglish">Hinglish (best effort)</option>
-              <option value="hi-IN">Hindi</option>
-              <option value="en-IN">English (India)</option>
-              <option value="en-US">English (US)</option>
-            </select>
-          </label>
-          <label class="select-field voice-field">
-            <span>Voice</span>
-            <select id="voiceSelect" aria-label="Spoken response voice">
-              <option value="">System default</option>
-            </select>
-          </label>
-          <div class="voice-actions">
-            <button class="secondary-button" id="stopVoice" type="button" disabled>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
-              Stop
-            </button>
-            <button class="secondary-button" id="muteVoice" type="button" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6"/></svg>
-              <span>Mute</span>
-            </button>
+    <section class="auth-view" id="authView" aria-labelledby="authHeading" hidden>
+      <div class="auth-layout">
+        <div class="auth-intro">
+          <button class="back-link" id="authBackButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 7-7-7 7-7"/></svg>
+            Back to CKMHTO.AI
+          </button>
+          <a class="brand auth-brand" href="/" aria-label="CKMHTO.AI home">CKMHTO<span>.AI</span></a>
+          <h1>One conversation.<br>In your own words.</h1>
+          <p>Speak naturally, read the transcript, and hear the reply. Your voice settings stay in this browser.</p>
+          <div class="auth-points">
+            <span>Hindi · English · Hinglish</span>
+            <span>Voice and typed chat</span>
+            <span>Private conversation history</span>
           </div>
         </div>
 
-        <form class="composer" id="messageForm">
-          <button class="mic-button" id="micButton" type="button" aria-label="Start voice input" title="Start voice input">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
-          </button>
-          <label class="sr-only" for="messageInput">Type your message</label>
-          <textarea id="messageInput" name="message" rows="1" maxlength="5000" placeholder="Type a message…" autocomplete="off"></textarea>
-          <button class="send-button" id="sendButton" type="submit" aria-label="Send message" title="Send message">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>
-          </button>
-        </form>
-        <p class="privacy-note">Speech recognition is provided by your browser. <span>AI requests use Groq.</span></p>
+        <div class="auth-panel">
+          <div class="auth-panel-heading">
+            <h2 id="authHeading">Sign in to CKMHTO.AI</h2>
+            <p id="authDescription">Continue to your voice workspace.</p>
+          </div>
+          <div class="auth-tabs" role="group" aria-label="Account action">
+            <button id="loginModeButton" type="button" aria-pressed="true">Sign in</button>
+            <button id="registerModeButton" type="button" aria-pressed="false">Create account</button>
+          </div>
+          <div class="auth-notice" id="authNotice" role="alert" aria-live="assertive" hidden></div>
+          <form class="auth-form" id="loginForm" novalidate>
+            <label for="loginEmail">Email address</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="username" maxlength="320" placeholder="you@example.com" required>
+            <label for="loginPassword">Password</label>
+            <div class="password-field">
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+              <button class="password-toggle" id="loginPasswordToggle" type="button" aria-controls="loginPassword" aria-pressed="false">Show</button>
+            </div>
+            <button class="button button-primary auth-submit" type="submit">Sign in</button>
+          </form>
+          <form class="auth-form" id="registerForm" novalidate hidden>
+            <label for="registerEmail">Email address</label>
+            <input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="320" placeholder="you@example.com" required>
+            <label for="registerPassword">Password</label>
+            <div class="password-field">
+              <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="passwordHelp" required>
+              <button class="password-toggle" id="registerPasswordToggle" type="button" aria-controls="registerPassword" aria-pressed="false">Show</button>
+            </div>
+            <p class="auth-help" id="passwordHelp">Use 12–128 characters. Your password is securely hashed before storage.</p>
+            <button class="button button-primary auth-submit" type="submit">Create account</button>
+          </form>
+          <p class="auth-footnote">By continuing, you’ll enter the CKMHTO.AI voice workspace.</p>
+        </div>
       </div>
     </section>
+
+    <div class="workspace" id="workspace" hidden>
+      <aside class="app-rail" aria-label="Dashboard navigation">
+        <a class="brand app-brand" href="/" aria-label="CKMHTO.AI home">CKMHTO<span>.AI</span></a>
+        <nav class="app-nav" id="appNav" aria-label="Workspace">
+          <button class="app-nav-link" type="button" data-screen="assistant" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg>
+            <span>Voice assistant</span>
+          </button>
+          <button class="app-nav-link" type="button" data-screen="overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>
+            <span>Overview</span>
+          </button>
+          <button class="app-nav-link" type="button" data-screen="history">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h5"/></svg>
+            <span>Conversations</span>
+          </button>
+          <button class="app-nav-link" type="button" data-screen="account">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span>Account settings</span>
+          </button>
+        </nav>
+        <div class="rail-account">
+          <span class="account-avatar" id="userInitials" aria-hidden="true">C</span>
+          <span class="account-email" id="accountEmail"></span>
+          <button class="button button-quiet signout-button" id="logoutButton" type="button">Sign out</button>
+        </div>
+      </aside>
+
+      <section class="app-main">
+        <header class="app-header">
+          <div>
+            <h1 id="screenTitle">Your voice workspace</h1>
+            <p id="screenDescription">Speak or type in Hindi, English, or Hinglish.</p>
+          </div>
+          <div class="app-header-actions">
+            <div class="service-state app-service-state" id="appServiceState" data-state="checking" role="status" aria-live="polite">
+              <span class="state-dot" aria-hidden="true"></span>
+              <span id="appServiceStateText">Checking assistant…</span>
+            </div>
+            <button class="button button-secondary" id="newConversation" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              New conversation
+            </button>
+          </div>
+        </header>
+
+        <div class="notice" id="notice" role="alert" aria-live="assertive" hidden></div>
+        <div class="service-notice" id="serviceNotice" role="status" hidden></div>
+
+        <section class="dashboard-view screen" id="overviewView" aria-labelledby="overviewTitle" hidden>
+          <div class="overview-welcome">
+            <div>
+              <h2 id="overviewTitle">Your conversations, all in one place.</h2>
+              <p>Start with your voice, or return to a conversation you’ve already saved.</p>
+            </div>
+            <button class="button button-primary button-large" type="button" data-screen="assistant">Start a conversation</button>
+          </div>
+          <section class="recent-section" aria-labelledby="recentTitle">
+            <div class="section-heading">
+              <div><h2 id="recentTitle">Recent conversations</h2><p>Only conversations saved to your account appear here.</p></div>
+              <button class="text-link" type="button" data-screen="history">View all conversations</button>
+            </div>
+            <div class="recent-list" id="recentConversations" aria-live="polite">
+              <p class="empty-state">Your saved conversations will appear here.</p>
+            </div>
+          </section>
+          <section class="overview-note">
+            <span class="note-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v18M5 8v8m14-8v8M2 10v4m20-4v4"/></svg>
+            </span>
+            <div><h2>Voice stays under your control.</h2><p>Choose a language and voice in the workspace. Stop listening or mute spoken replies whenever you need.</p></div>
+            <button class="button button-secondary" type="button" data-screen="assistant">Open workspace</button>
+          </section>
+        </section>
+
+        <section class="assistant-view screen" id="assistantView" aria-label="Voice assistant workspace" hidden>
+          <div class="assistant-layout">
+            <aside class="history-panel" aria-label="Conversation history">
+              <div class="history-heading">
+                <div><h2>Conversations</h2><p>Your saved history</p></div>
+              </div>
+              <div class="history-list" id="historyList" aria-live="polite">
+                <p class="history-empty">Your saved conversations will appear here.</p>
+              </div>
+              <div class="history-footer">
+                <p class="history-note">Only your account’s conversations are shown.</p>
+                <button class="text-button danger-text" id="clearHistory" type="button">Clear all history</button>
+              </div>
+            </aside>
+
+            <section class="conversation" aria-labelledby="conversationTitle">
+              <header class="conversation-header">
+                <div>
+                  <h2 id="conversationTitle">Your conversation</h2>
+                  <p class="conversation-subtitle" id="conversationSubtitle">Speak or type in Hindi, English, or Hinglish.</p>
+                </div>
+              </header>
+              <div class="message-list" id="messageList" role="log" aria-live="polite" aria-relevant="additions text">
+                <div class="welcome" id="welcome">
+                  <span class="welcome-mark" aria-hidden="true">CK</span>
+                  <h3>What would you like to talk about?</h3>
+                  <p>Ask naturally, switch languages, or type a message. Your voice settings stay in your browser.</p>
+                </div>
+              </div>
+              <div class="composer-area">
+                <div class="voice-stage" id="voiceStage" data-state="ready">
+                  <button class="mic-button" id="micButton" type="button" aria-label="Start voice conversation" title="Start voice conversation" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
+                  </button>
+                  <div class="voice-state-copy"><p class="voice-status" id="voiceStatus">Ready when you are</p><p class="voice-caption">One tap starts a continuous voice conversation.</p></div>
+                  <div class="visualizer" id="visualizer" aria-hidden="true"></div>
+                </div>
+                <div class="settings-row">
+                  <label class="select-field">
+                    <span>Language</span>
+                    <select id="languageSelect" aria-label="Speech language">
+                      <option value="hinglish">Hinglish (best effort)</option>
+                      <option value="hi-IN">Hindi</option>
+                      <option value="en-IN">English (India)</option>
+                      <option value="en-US">English (US)</option>
+                    </select>
+                  </label>
+                  <label class="select-field voice-field">
+                    <span>Spoken voice</span>
+                    <select id="voiceSelect" aria-label="Spoken response voice"><option value="">System default</option></select>
+                  </label>
+                  <div class="voice-actions">
+                    <button class="button button-secondary" id="stopVoice" type="button" disabled>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+                      Stop
+                    </button>
+                    <button class="button button-secondary" id="muteVoice" type="button" aria-pressed="false">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6"/></svg>
+                      <span>Mute</span>
+                    </button>
+                  </div>
+                </div>
+                <form class="composer" id="messageForm">
+                  <label class="sr-only" for="messageInput">Type your message</label>
+                  <textarea id="messageInput" name="message" rows="1" maxlength="5000" placeholder="Type a message…" autocomplete="off"></textarea>
+                  <button class="send-button" id="sendButton" type="submit" aria-label="Send message" title="Send message">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>
+                  </button>
+                </form>
+                <p class="privacy-note">Speech recognition is provided by your browser. Text and conversation context are sent to Groq for AI replies.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="history-view screen" id="historyView" aria-labelledby="historyTitle" hidden>
+          <div class="page-section-heading"><div><h2 id="historyTitle">Conversation history</h2><p>Return to a saved conversation or clear your account history.</p></div></div>
+          <div class="history-screen-list" id="historyListFull" aria-live="polite">
+            <p class="empty-state">Your saved conversations will appear here.</p>
+          </div>
+          <div class="history-screen-footer"><button class="button button-danger" id="clearHistoryFull" type="button">Clear all history</button></div>
+        </section>
+
+        <section class="account-view screen" id="accountView" aria-labelledby="accountTitle" hidden>
+          <div class="page-section-heading"><div><h2 id="accountTitle">Account settings</h2><p>Manage your account details and browser voice preferences.</p></div></div>
+          <div class="account-settings-grid">
+            <section class="settings-panel" aria-labelledby="profileTitle">
+              <h3 id="profileTitle">Profile</h3>
+              <div class="profile-field"><span>Email address</span><strong id="profileEmail"></strong></div>
+              <p class="settings-description">Your conversations are available only to your signed-in account.</p>
+              <button class="button button-quiet" type="button" data-action="logout">Sign out</button>
+            </section>
+            <form class="settings-panel preferences-form" id="preferencesForm">
+              <h3>Voice preferences</h3>
+              <label class="select-field">
+                <span>Speech language</span>
+                <select id="settingsLanguageSelect" aria-label="Preferred speech language">
+                  <option value="hinglish">Hinglish (best effort)</option>
+                  <option value="hi-IN">Hindi</option>
+                  <option value="en-IN">English (India)</option>
+                  <option value="en-US">English (US)</option>
+                </select>
+              </label>
+              <label class="select-field">
+                <span>Spoken response voice</span>
+                <select id="settingsVoiceSelect" aria-label="Preferred spoken response voice"><option value="">System default</option></select>
+              </label>
+              <p class="settings-description">These preferences are saved in this browser and do not change your account or conversation history.</p>
+              <div class="settings-form-footer"><span id="settingsNotice" role="status" aria-live="polite"></span><button class="button button-primary" type="submit">Save preferences</button></div>
+            </form>
+          </div>
+        </section>
+      </section>
+    </div>
   </main>
 </body>
 </html>
