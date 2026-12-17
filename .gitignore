@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.db-*
+data/*.sqlite-*
+data/*.sqlite3-*
+
+# Local Impeccable session artifacts; keep them out of source-control history.
+.impeccable/decision.json
+.impeccable/safer-directions.json
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/surfaces/app-static-index-html.body.md
+.impeccable/surfaces/app-static-index-html.md

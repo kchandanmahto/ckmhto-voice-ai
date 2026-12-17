@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050b18">
+  <meta name="description" content="A multilingual voice and chat assistant. Talk, think, respond.">
+  <title>CKMHTO.AI — Voice Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="CKMHTO.AI home">CKMHTO<span>.AI</span></a>
+    <p class="tagline">Talk <span aria-hidden="true">→</span> Think <span aria-hidden="true">→</span> Respond</p>
+    <div class="service-state" id="serviceState" role="status" aria-live="polite">
+      <span class="state-dot" aria-hidden="true"></span>
+      <span id="serviceStateText">Checking assistant…</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="history-panel" aria-label="Conversation history">
+      <div class="history-heading">
+        <h1>Conversations</h1>
+        <button class="icon-button" id="newConversation" type="button" aria-label="Start a new conversation" title="New conversation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div class="history-list" id="historyList" aria-live="polite">
+        <p class="history-empty">Your saved conversations will appear here.</p>
+      </div>
+      <div class="history-footer">
+        <p class="history-note">History is stored in this app's local SQLite database.</p>
+        <button class="text-button danger-text" id="clearHistory" type="button">Clear all history</button>
+      </div>
+    </aside>
+
+    <section class="conversation" aria-labelledby="conversationTitle">
+      <header class="conversation-header">
+        <div>
+          <h2 id="conversationTitle">Your conversation</h2>
+          <p class="conversation-subtitle" id="conversationSubtitle">Speak or type in Hindi, English, or Hinglish.</p>
+        </div>
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener noreferrer">API docs</a>
+      </header>
+
+      <div class="notice" id="notice" role="alert" hidden></div>
+      <div class="service-notice" id="serviceNotice" role="status" hidden></div>
+
+      <div class="message-list" id="messageList" role="log" aria-live="polite" aria-relevant="additions text">
+        <div class="welcome" id="welcome">
+          <p class="welcome-mark" aria-hidden="true">CK</p>
+          <h3>What would you like to talk about?</h3>
+          <p>Ask naturally, switch languages, or type a message. Your voice settings stay in your browser.</p>
+        </div>
+      </div>
+
+      <div class="composer-area">
+        <div class="voice-stage" id="voiceStage" data-state="ready">
+          <div class="visualizer" id="visualizer" aria-hidden="true"></div>
+          <p class="voice-status" id="voiceStatus">Ready when you are</p>
+        </div>
+
+        <div class="settings-row">
+          <label class="select-field">
+            <span>Language</span>
+            <select id="languageSelect" aria-label="Speech language">
+              <option value="hinglish">Hinglish (best effort)</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="en-IN">English (India)</option>
+              <option value="en-US">English (US)</option>
+            </select>
+          </label>
+          <label class="select-field voice-field">
+            <span>Voice</span>
+            <select id="voiceSelect" aria-label="Spoken response voice">
+              <option value="">System default</option>
+            </select>
+          </label>
+          <div class="voice-actions">
+            <button class="secondary-button" id="stopVoice" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+              Stop
+            </button>
+            <button class="secondary-button" id="muteVoice" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6"/></svg>
+              <span>Mute</span>
+            </button>
+          </div>
+        </div>
+
+        <form class="composer" id="messageForm">
+          <button class="mic-button" id="micButton" type="button" aria-label="Start voice input" title="Start voice input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
+          </button>
+          <label class="sr-only" for="messageInput">Type your message</label>
+          <textarea id="messageInput" name="message" rows="1" maxlength="5000" placeholder="Type a message…" autocomplete="off"></textarea>
+          <button class="send-button" id="sendButton" type="submit" aria-label="Send message" title="Send message">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>
+          </button>
+        </form>
+        <p class="privacy-note">Speech recognition is provided by your browser. <span>AI requests use Groq.</span></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

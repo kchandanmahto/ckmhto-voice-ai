@@ -1,0 +1,1 @@
+"""CKMHTO.AI FastAPI application."""
