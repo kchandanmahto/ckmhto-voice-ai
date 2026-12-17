@@ -1,10 +1,17 @@
 "use strict";
 
 const elements = {
+  accountEmail: document.querySelector("#accountEmail"),
+  authNotice: document.querySelector("#authNotice"),
+  authView: document.querySelector("#authView"),
   clearHistory: document.querySelector("#clearHistory"),
   conversationSubtitle: document.querySelector("#conversationSubtitle"),
   conversationTitle: document.querySelector("#conversationTitle"),
   historyList: document.querySelector("#historyList"),
+  loginEmail: document.querySelector("#loginEmail"),
+  loginForm: document.querySelector("#loginForm"),
+  loginModeButton: document.querySelector("#loginModeButton"),
+  loginPassword: document.querySelector("#loginPassword"),
   languageSelect: document.querySelector("#languageSelect"),
   messageForm: document.querySelector("#messageForm"),
   messageInput: document.querySelector("#messageInput"),
@@ -13,6 +20,11 @@ const elements = {
   muteVoice: document.querySelector("#muteVoice"),
   newConversation: document.querySelector("#newConversation"),
   notice: document.querySelector("#notice"),
+  logoutButton: document.querySelector("#logoutButton"),
+  registerEmail: document.querySelector("#registerEmail"),
+  registerForm: document.querySelector("#registerForm"),
+  registerModeButton: document.querySelector("#registerModeButton"),
+  registerPassword: document.querySelector("#registerPassword"),
   sendButton: document.querySelector("#sendButton"),
   serviceNotice: document.querySelector("#serviceNotice"),
   serviceState: document.querySelector("#serviceState"),
@@ -22,9 +34,19 @@ const elements = {
   voiceSelect: document.querySelector("#voiceSelect"),
   voiceStage: document.querySelector("#voiceStage"),
   voiceStatus: document.querySelector("#voiceStatus"),
+  workspace: document.querySelector("#workspace"),
 };
 
+const AUTH_TOKEN_STORAGE_KEY = "ckmhto.access-token";
+let storedAccessToken = null;
+try {
+  storedAccessToken = window.sessionStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+} catch {
+  storedAccessToken = null;
+}
+
 const state = {
+  accessToken: storedAccessToken,
   conversationId: null,
   messages: [],
   muted: false,
@@ -38,6 +60,7 @@ const state = {
   speaking: false,
   speechCompletion: null,
   speechUtterance: null,
+  user: null,
   voices: [],
   voiceSessionActive: false,
   voiceSessionId: 0,
@@ -90,13 +113,17 @@ function createVisualizer() {
 async function requestJson(path, options = {}) {
   let response;
   try {
+    const headers = {
+      Accept: "application/json",
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...options.headers,
+    };
+    if (state.accessToken) {
+      headers.Authorization = `Bearer ${state.accessToken}`;
+    }
     response = await fetch(path, {
       ...options,
-      headers: {
-        Accept: "application/json",
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
-        ...options.headers,
-      },
+      headers,
     });
   } catch {
     throw new Error("Cannot reach CKMHTO.AI. Check that the app server is running, then try again.");
@@ -111,10 +138,113 @@ async function requestJson(path, options = {}) {
     }
   }
 
+  if (
+    response.status === 401
+    && path !== "/api/auth/login"
+    && path !== "/api/auth/register"
+  ) {
+    showAuth("Your session expired. Sign in again to continue.");
+  }
+
   if (!response.ok) {
-    throw new Error(payload.detail || `The request failed (${response.status}).`);
+    const detail = Array.isArray(payload.detail)
+      ? payload.detail.map((item) => item.msg).filter(Boolean).join(" ")
+      : payload.detail;
+    throw new Error(detail || `The request failed (${response.status}).`);
   }
   return payload;
+}
+
+function setAuthNotice(message) {
+  elements.authNotice.textContent = message;
+  elements.authNotice.hidden = !message;
+}
+
+function setAuthMode(mode) {
+  const isLogin = mode === "login";
+  elements.loginForm.hidden = !isLogin;
+  elements.registerForm.hidden = isLogin;
+  elements.loginModeButton.setAttribute("aria-pressed", String(isLogin));
+  elements.registerModeButton.setAttribute("aria-pressed", String(!isLogin));
+  setAuthNotice("");
+}
+
+function resetConversationView() {
+  state.conversationId = null;
+  state.messages = [];
+  state.pendingMessage = null;
+  elements.conversationTitle.textContent = "Your conversation";
+  elements.conversationSubtitle.textContent = "Speak or type in Hindi, English, or Hinglish.";
+  elements.messageInput.value = "";
+  setNotice("");
+  renderMessages();
+}
+
+function showAuth(message = "") {
+  stopVoice();
+  state.user = null;
+  state.accessToken = null;
+  try {
+    window.sessionStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+  } catch {
+    // The in-memory token is still cleared when browser storage is unavailable.
+  }
+  resetConversationView();
+  elements.workspace.hidden = true;
+  elements.authView.hidden = false;
+  elements.accountEmail.hidden = true;
+  elements.logoutButton.hidden = true;
+  setAuthMode("login");
+  setAuthNotice(message);
+}
+
+async function showWorkspace(user) {
+  state.user = user;
+  resetConversationView();
+  elements.accountEmail.textContent = user.email;
+  elements.accountEmail.hidden = false;
+  elements.logoutButton.hidden = false;
+  elements.authView.hidden = true;
+  elements.workspace.hidden = false;
+  setAuthNotice("");
+  try {
+    await refreshHistory();
+  } catch (error) {
+    setNotice(error.message);
+  }
+}
+
+async function submitAuthentication(event, mode) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const email = mode === "login" ? elements.loginEmail.value : elements.registerEmail.value;
+  const password = mode === "login" ? elements.loginPassword.value : elements.registerPassword.value;
+  submitButton.disabled = true;
+  setAuthNotice("");
+  try {
+    const result = await requestJson(`/api/auth/${mode}`, {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    state.accessToken = result.access_token;
+    try {
+      window.sessionStorage.setItem(AUTH_TOKEN_STORAGE_KEY, result.access_token);
+    } catch {
+      setAuthNotice("Browser session storage is unavailable; this sign-in will not survive a refresh.");
+    }
+    form.reset();
+    await showWorkspace(result.user);
+  } catch (error) {
+    setAuthNotice(error.message);
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+function signOut() {
+  showAuth("You have signed out.");
+  elements.loginEmail.focus();
 }
 
 function formatTime(value) {
@@ -221,6 +351,21 @@ async function checkService() {
     elements.serviceState.dataset.state = "error";
     elements.serviceStateText.textContent = "Server unavailable";
     setNotice(error.message);
+  }
+}
+
+async function bootstrapAuthentication() {
+  if (!state.accessToken) {
+    showAuth();
+    return;
+  }
+  try {
+    const user = await requestJson("/api/auth/me");
+    await showWorkspace(user);
+  } catch {
+    if (state.accessToken) {
+      showAuth("Your session is no longer valid. Sign in again.");
+    }
   }
 }
 
@@ -331,7 +476,7 @@ async function sendMessage(rawText, voiceSessionId = null) {
     state.messages.push(result.user_message, result.assistant_message);
     state.pendingMessage = null;
     elements.conversationTitle.textContent = result.title;
-    elements.conversationSubtitle.textContent = "Saved locally · select another session from history.";
+    elements.conversationSubtitle.textContent = "Saved to your account · select another conversation from history.";
     renderMessages();
     if (sessionId === null) {
       setActivity("ready", "Response ready");
@@ -663,6 +808,11 @@ elements.micButton.addEventListener("click", () => {
 
 elements.stopVoice.addEventListener("click", stopVoice);
 elements.newConversation.addEventListener("click", beginNewConversation);
+elements.loginModeButton.addEventListener("click", () => setAuthMode("login"));
+elements.registerModeButton.addEventListener("click", () => setAuthMode("register"));
+elements.loginForm.addEventListener("submit", (event) => submitAuthentication(event, "login"));
+elements.registerForm.addEventListener("submit", (event) => submitAuthentication(event, "register"));
+elements.logoutButton.addEventListener("click", signOut);
 
 elements.muteVoice.addEventListener("click", () => {
   state.muted = !state.muted;
@@ -675,7 +825,7 @@ elements.muteVoice.addEventListener("click", () => {
 });
 
 elements.clearHistory.addEventListener("click", async () => {
-  if (!window.confirm("Clear all saved conversations? This cannot be undone.")) return;
+  if (!window.confirm("Clear all your saved conversations? This cannot be undone.")) return;
   stopVoice();
   elements.clearHistory.disabled = true;
   setNotice("");
@@ -705,4 +855,5 @@ if ("speechSynthesis" in window) {
 }
 setActivity("ready", "Ready when you are");
 renderMessages();
-Promise.all([checkService(), refreshHistory()]).catch((error) => setNotice(error.message));
+checkService();
+bootstrapAuthentication();

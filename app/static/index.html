@@ -13,13 +13,45 @@
   <header class="topbar">
     <a class="brand" href="/" aria-label="CKMHTO.AI home">CKMHTO<span>.AI</span></a>
     <p class="tagline">Talk <span aria-hidden="true">→</span> Think <span aria-hidden="true">→</span> Respond</p>
-    <div class="service-state" id="serviceState" role="status" aria-live="polite">
-      <span class="state-dot" aria-hidden="true"></span>
-      <span id="serviceStateText">Checking assistant…</span>
+    <div class="header-controls">
+      <span class="account-email" id="accountEmail" hidden></span>
+      <button class="text-button" id="logoutButton" type="button" hidden>Sign out</button>
+      <div class="service-state" id="serviceState" role="status" aria-live="polite">
+        <span class="state-dot" aria-hidden="true"></span>
+        <span id="serviceStateText">Checking assistant…</span>
+      </div>
     </div>
   </header>
 
-  <main class="workspace">
+  <main class="auth-view" id="authView">
+    <section class="auth-card" aria-labelledby="authHeading">
+      <p class="auth-eyebrow">YOUR PRIVATE ASSISTANT</p>
+      <h1 id="authHeading">Welcome to CKMHTO.AI</h1>
+      <p class="auth-description">Sign in to continue to your conversations.</p>
+      <div class="auth-tabs" role="group" aria-label="Account action">
+        <button id="loginModeButton" type="button" aria-pressed="true">Sign in</button>
+        <button id="registerModeButton" type="button" aria-pressed="false">Create account</button>
+      </div>
+      <div class="auth-notice" id="authNotice" role="alert" hidden></div>
+      <form class="auth-form" id="loginForm">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" name="email" type="email" autocomplete="username" maxlength="320" required>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <button class="auth-submit" type="submit">Sign in</button>
+      </form>
+      <form class="auth-form" id="registerForm" hidden>
+        <label for="registerEmail">Email</label>
+        <input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="320" required>
+        <label for="registerPassword">Password</label>
+        <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <p class="auth-help">Use at least 12 characters. Passwords are securely hashed before storage.</p>
+        <button class="auth-submit" type="submit">Create account</button>
+      </form>
+    </section>
+  </main>
+
+  <main class="workspace" id="workspace" hidden>
     <aside class="history-panel" aria-label="Conversation history">
       <div class="history-heading">
         <h1>Conversations</h1>
@@ -31,7 +63,7 @@
         <p class="history-empty">Your saved conversations will appear here.</p>
       </div>
       <div class="history-footer">
-        <p class="history-note">History is stored in this app's local SQLite database.</p>
+        <p class="history-note">Only your account's conversations are shown here.</p>
         <button class="text-button danger-text" id="clearHistory" type="button">Clear all history</button>
       </div>
     </aside>
