@@ -2,6 +2,10 @@
 
 A multilingual browser voice assistant built with HTML, CSS, JavaScript, FastAPI, Groq, browser speech APIs, SQLAlchemy, and SQLite or PostgreSQL. Users create an account to keep private, user-scoped conversation history. The CKMHTO.AI interface retains its dark navy, electric-blue and cyan design, continuous voice conversation, and microphone, stop, mute, language, voice, and history controls.
 
+## Live Demo
+
+[https://ckmhto-voice-ai.onrender.com/](https://ckmhto-voice-ai.onrender.com/)
+
 ## Features
 
 - Type or speak messages; select Hindi, English (India/US), or Hinglish (best-effort browser recognition).
